@@ -1,0 +1,21 @@
+{
+  "servers": [
+    {
+      "name": "filesystem",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./data"
+      ]
+    },
+    {
+      "name": "sqlite",
+      "command": "mcp-server-sqlite",
+      "args": [
+        "--db-path",
+        "./data/test.db"
+      ]
+    }
+  ]
+}
