@@ -1,0 +1,19 @@
+{
+  "tools": [
+    {
+      "name": "describe_table",
+      "description": "Get the schema information for a specific table. Suggested flow: in addition to the schema description, use 'read_query' to fetch the first 5 real rows from the table and add them as an illustrative example.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "table_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "table_name"
+        ]
+      }
+    }
+  ]
+}
