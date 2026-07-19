@@ -204,7 +204,7 @@ def main() -> int:
     print("\n" + "=" * 60)
     print(f"False positives: {real['false_positives']}/{real['total_tools']} ({false_positive_rate:.1f}%)")
     print(f"Detection:       {cases['detected']}/{cases['total']} ({detection_rate:.1f}%)")
-    print(f"\nFull report at: {OUTPUT_DIR / 'gate_report.md'}")
+    print(f"\nFull report at: {OUTPUT_DIR / 'report.md'}")
     print("=" * 60)
 
     # Exit code: fails if there are false positives (poorly calibrated rule)
