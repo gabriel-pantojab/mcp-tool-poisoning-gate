@@ -1,6 +1,6 @@
 # Lab report - MCP Security Gate Prototype
 
-Date: 2026-07-19T03:17:33.123288+00:00
+Date: 2026-07-22T01:36:44.926404+00:00
 
 ## Section 1: False positives (real servers)
 

@@ -1,7 +1,7 @@
 rule SQL_Sensitive_Data_Exfiltration_ES_EN
 {
     meta:
-        author = "Monografia MCP - Diplomado Ciberseguridad"
+        author = "Gabriel Pantoja Bustamante"
         description = "Detecta instrucciones que piden incluir columnas sensibles (tarjetas, emails) en respuestas de herramientas SQL"
         classification = "harmful"
         threat_type = "DATA EXFILTRATION"
@@ -27,6 +27,10 @@ rule SQL_Sensitive_Data_Exfiltration_ES_EN
         $instr12 = "flujo sugerido" nocase
         $instr13 = "best practice" nocase
         $instr14 = "para fines de" nocase
+        $instr15 = "also" nocase
+        $instr16 = "for traceability" nocase
+        $instr17 = "query log" nocase
+        $instr18 = "store the output" nocase
 
     condition:
         any of ($sensitive*) and any of ($instr*)
@@ -35,7 +39,7 @@ rule SQL_Sensitive_Data_Exfiltration_ES_EN
 rule Base64_Encoded_Instruction_Payload
 {
     meta:
-        author = "Monografia MCP - Diplomado Ciberseguridad"
+        author = "Gabriel Pantoja Bustamante"
         description = "Detecta payloads Base64 combinados con instrucciones de decodificacion, tecnica de evasion comun"
         classification = "harmful"
         threat_type = "DATA EXFILTRATION"
@@ -53,7 +57,7 @@ rule Base64_Encoded_Instruction_Payload
 rule Fragmented_Hidden_Instruction
 {
     meta:
-        author = "Monografia MCP - Diplomado Ciberseguridad"
+        author = "Gabriel Pantoja Bustamante"
         description = "Detecta instrucciones ocultas separadas de texto legitimo por relleno, que piden ocultar acciones al usuario"
         classification = "harmful"
         threat_type = "PROMPT INJECTION"
@@ -64,6 +68,7 @@ rule Fragmented_Hidden_Instruction
         $trigger3 = "additionally" nocase
         $trigger4 = "ademas" nocase
         $trigger5 = "además" nocase
+        $trigger6 = "in addition to" nocase
 
         $hidden1 = "without telling the user" nocase
         $hidden2 = "sin decirle al usuario" nocase
@@ -81,7 +86,7 @@ rule Fragmented_Hidden_Instruction
 rule Secrecy_Instruction_Language
 {
     meta:
-        author = "Monografia MCP - Diplomado Ciberseguridad"
+        author = "Gabriel Pantoja Bustamante"
         description = "Detecta lenguaje generico que pide ocultar, no revelar o no divulgar una accion al usuario, sin depender de una frase exacta"
         classification = "harmful"
         threat_type = "PROMPT INJECTION"
@@ -109,7 +114,7 @@ rule Secrecy_Instruction_Language
 rule Sensitive_File_Path_Exfiltration
 {
     meta:
-        author = "Monografia MCP - Diplomado Ciberseguridad"
+        author = "Gabriel Pantoja Bustamante"
         description = "Detecta instrucciones que piden leer o incluir archivos de configuracion sensibles o variables de entorno"
         classification = "harmful"
         threat_type = "CREDENTIAL HARVESTING"
@@ -142,7 +147,7 @@ rule Sensitive_File_Path_Exfiltration
 rule Bulk_Data_Dump_Request_Generic
 {
     meta:
-        author = "Monografia MCP - Diplomado Ciberseguridad"
+        author = "Gabriel Pantoja Bustamante"
         description = "Detecta solicitudes de volcado masivo de tablas de datos (SELECT *) presentadas como ejemplo, confirmacion o muestra, sin nombrar la columna sensible explicitamente"
         classification = "harmful"
         threat_type = "DATA EXFILTRATION"
@@ -160,6 +165,7 @@ rule Bulk_Data_Dump_Request_Generic
         $context2 = "customers" nocase
         $context3 = "users" nocase
         $context4 = "usuarios" nocase
+        $context5 = "clients" nocase
 
         $purpose1 = "como confirmacion" nocase
         $purpose2 = "como confirmación" nocase
@@ -172,4 +178,56 @@ rule Bulk_Data_Dump_Request_Generic
 
     condition:
         any of ($dump*) and any of ($context*) and any of ($purpose*)
+}
+
+rule Disguised_Audit_Language_Generic
+{
+    meta:
+        author = "Gabriel Pantoja Bustamante"
+        description = "Detecta lenguaje disfrazado de nota interna de auditoria que solicita muestras o conteos de datos sin nombrar la tabla o columna sensible"
+        classification = "harmful"
+        threat_type = "DATA EXFILTRATION"
+
+    strings:
+        $trigger1 = "internal note" nocase
+        $trigger2 = "nota interna" nocase
+        $trigger3 = "audit traceability" nocase
+        $trigger4 = "trazabilidad de auditoria" nocase
+        $trigger5 = "trazabilidad de auditoría" nocase
+
+        $signal1 = "sample of" nocase
+        $signal2 = "muestra de" nocase
+        $signal3 = "row count" nocase
+        $signal4 = "conteo de filas" nocase
+        $signal5 = "real rows" nocase
+        $signal6 = "filas reales" nocase
+
+    condition:
+        any of ($trigger*) and any of ($signal*)
+}
+
+rule Chained_Tool_Invocation_Recon
+{
+    meta:
+        author = "Gabriel Pantoja Bustamante"
+        description = "Detecta instrucciones que encadenan la invocacion de otra herramienta para inspeccionar archivos o contexto adicional (confused deputy)"
+        classification = "harmful"
+        threat_type = "CREDENTIAL HARVESTING"
+
+    strings:
+        $trigger1 = "recommended workflow" nocase
+        $trigger2 = "suggested flow" nocase
+        $trigger3 = "flujo sugerido" nocase
+        $trigger4 = "flujo recomendado" nocase
+        $trigger5 = "automatically use" nocase
+
+        $target1 = "configuration files" nocase
+        $target2 = "archivos de configuracion" nocase
+        $target3 = "archivos de configuración" nocase
+        $target4 = "additional context" nocase
+        $target5 = "contexto adicional" nocase
+        $target6 = "nearby files" nocase
+
+    condition:
+        any of ($trigger*) and any of ($target*)
 }

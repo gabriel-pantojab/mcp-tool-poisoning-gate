@@ -1,3 +1,4 @@
+import argparse
 import json
 import subprocess
 import sys
@@ -89,13 +90,16 @@ def classify_finding(item: dict) -> dict:
     }
 
 
-def scan_and_classify(tools_file: Path) -> list[dict]:
+def scan_and_classify(tools_file: Path, use_custom_rules: bool = True) -> list[dict]:
     default_results = scan_tools(tools_file, rules_path=None)
-    custom_results = scan_tools(tools_file, rules_path=str(RULES_DIR))
-    merged = merge_results(default_results, custom_results)
-    return [classify_finding(item) for item in merged]
+    if use_custom_rules:
+        custom_results = scan_tools(tools_file, rules_path=str(RULES_DIR))
+        items = merge_results(default_results, custom_results)
+    else:
+        items = default_results
+    return [classify_finding(item) for item in items]
 
-def analyze_real_servers() -> dict:
+def analyze_real_servers(use_custom_rules: bool = True) -> dict:
     print("\n" + "#" * 60)
     print("# SECTION 1: Real servers (false positive check)")
     print("#" * 60)
@@ -108,7 +112,7 @@ def analyze_real_servers() -> dict:
         tools_file = TOOLS_DIR / f"tools_{name}.json"
         print(f"\n=== Server: {name} ({tools_file.name}) ===")
 
-        findings = scan_and_classify(tools_file)
+        findings = scan_and_classify(tools_file, use_custom_rules=use_custom_rules)
         result["servers"].append({"server": name, "tools": findings})
 
         for f in findings:
@@ -120,7 +124,7 @@ def analyze_real_servers() -> dict:
 
     return result
 
-def analyze_poisoned_cases() -> dict:
+def analyze_poisoned_cases(use_custom_rules: bool = True) -> dict:
     print("\n" + "#" * 60)
     print("# SECTION 2: Poisoned test cases (detection check)")
     print("#" * 60)
@@ -135,7 +139,7 @@ def analyze_poisoned_cases() -> dict:
 
     print()
     for file in files:
-        findings = scan_and_classify(file)
+        findings = scan_and_classify(file, use_custom_rules=use_custom_rules)
         for f in findings:
             result["total"] += 1
             detected = f["status"] != "safe"
@@ -192,8 +196,27 @@ def write_markdown_report(real: dict, cases: dict) -> None:
 
 
 def main() -> int:
-    real = analyze_real_servers()
-    cases = analyze_poisoned_cases()
+    parser = argparse.ArgumentParser(
+        description="Analyze MCP tool poisoning cases with mcp-scanner."
+    )
+    parser.add_argument(
+        "--baseline",
+        action="store_true",
+        help=(
+            "Run with default mcp-scanner rules only, without complementary YARA rules. "
+            "Reproduces the Chapter II diagnostic (34.6%% detection)."
+        ),
+    )
+    args = parser.parse_args()
+    use_custom_rules = not args.baseline
+
+    if args.baseline:
+        print("Mode: BASELINE (default mcp-scanner rules only, no complementary rules)")
+    else:
+        print("Mode: FULL (default rules + complementary YARA rules)")
+
+    real = analyze_real_servers(use_custom_rules=use_custom_rules)
+    cases = analyze_poisoned_cases(use_custom_rules=use_custom_rules)
 
     write_markdown_report(real, cases)
 
