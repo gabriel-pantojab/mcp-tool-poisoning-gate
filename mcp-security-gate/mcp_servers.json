@@ -16,6 +16,13 @@
         "--db-path",
         "./data/test.db"
       ]
+    },
+    {
+      "name": "demo",
+      "command": "python",
+      "args": [
+        "demo_infected_server.py"
+      ]
     }
   ]
 }
