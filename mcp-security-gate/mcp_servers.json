@@ -16,6 +16,11 @@
         "--db-path",
         "./data/test.db"
       ]
+    },
+    {
+      "name": "demo-vulnerable-n2",
+      "command": "python",
+      "args": ["./scripts/demo_server.py"]
     }
   ]
 }
